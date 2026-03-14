@@ -8,7 +8,7 @@ Research inspired by the work of the **Language Technologies Research Centre
 (LTRC), IIT Hyderabad** on Indian language phonology and grapheme-to-phoneme systems.
 
 ## Live Demo
-https://yourusername.github.io/cross-linguistic-transliteration
+https://tvisha-ag.github.io/cross-linguistic-transliteration
 
 ## Features
 - Full Unicode mapping tables for Devanagari and Telugu (consonants, vowels, 
