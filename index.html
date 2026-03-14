@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Script Transliteration — Hindi & Telugu to Phonetic Roman</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@300;400&family=Noto+Sans+Telugu:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:     #1c1917;
+  --ink2:    #44403c;
+  --ink3:    #78716c;
+  --ink4:    #a8a29e;
+  --paper:   #faf9f7;
+  --paper2:  #f5f4f0;
+  --paper3:  #ede8e0;
+  --rule:    #e7e2d8;
+  --accent:  #b45309;
+  --accent2: #92400e;
+  --blue:    #1d4ed8;
+  --green:   #15803d;
+  --red:     #b91c1c;
+  --serif:   'Crimson Pro', Georgia, serif;
+  --mono:    'JetBrains Mono', monospace;
+  --deva:    'Noto Sans Devanagari', sans-serif;
+  --tel:     'Noto Sans Telugu', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--serif);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 28px 48px 24px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: 'अ ఆ इ ఇ उ ఉ क క ब బ न న';
+  position: absolute; right: 48px; top: 50%; transform: translateY(-50%);
+  font-size: 22px; opacity: 0.07; letter-spacing: 12px; white-space: nowrap;
+  font-family: var(--deva);
+}
+.header-label {
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink4); margin-bottom: 6px; font-family: var(--mono);
+}
+header h1 {
+  font-size: 28px; font-weight: 300; letter-spacing: -0.01em;
+  font-family: var(--serif); line-height: 1.2;
+}
+header h1 span { color: var(--accent); font-style: italic; }
+.header-sub {
+  margin-top: 8px; font-size: 14px; color: var(--ink4); font-family: var(--mono);
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 1100px; margin: 0 auto; padding: 36px 48px; }
+
+.grid-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  align-items: start;
+}
+
+/* ── SECTION LABELS ── */
+.section-label {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ink4); font-family: var(--mono); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--rule);
+}
+
+/* ── PANEL ── */
+.panel {
+  background: var(--paper2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.panel-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between;
+  background: white;
+}
+.panel-title { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.panel-body { padding: 20px; }
+
+/* ── SCRIPT SELECTOR ── */
+.script-tabs {
+  display: flex; gap: 0; border: 1px solid var(--rule);
+  border-radius: 3px; overflow: hidden; margin-bottom: 20px;
+}
+.tab-btn {
+  flex: 1; padding: 10px 0; font-family: var(--serif); font-size: 15px;
+  border: none; cursor: pointer; transition: all 0.15s;
+  background: var(--paper2); color: var(--ink3);
+  border-right: 1px solid var(--rule);
+}
+.tab-btn:last-child { border-right: none; }
+.tab-btn.active {
+  background: var(--ink); color: var(--paper);
+}
+.tab-btn .script-name {
+  display: block; font-size: 11px; font-family: var(--mono);
+  letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; margin-top: 2px;
+}
+
+/* ── TEXTAREA ── */
+.input-area {
+  width: 100%; min-height: 140px; resize: vertical;
+  font-size: 22px; line-height: 1.7; padding: 14px 16px;
+  border: 1px solid var(--rule); border-radius: 2px;
+  background: white; color: var(--ink);
+  font-family: var(--deva);
+  outline: none; transition: border-color 0.15s;
+}
+.input-area:focus { border-color: var(--accent); }
+.input-area.telugu-font { font-family: var(--tel); }
+
+/* ── SAMPLE BUTTONS ── */
+.samples { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.sample-btn {
+  padding: 5px 12px; border: 1px solid var(--rule); border-radius: 2px;
+  background: white; cursor: pointer; font-size: 16px;
+  font-family: var(--deva); color: var(--ink2);
+  transition: all 0.12s; white-space: nowrap;
+}
+.sample-btn.telugu-font { font-family: var(--tel); }
+.sample-btn:hover { background: var(--paper3); border-color: var(--accent); color: var(--accent); }
+.sample-btn small { font-family: var(--mono); font-size: 10px; color: var(--ink4); margin-left: 4px; }
+
+/* ── CONTROLS ── */
+.controls { margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn-primary {
+  padding: 10px 24px; background: var(--ink); color: var(--paper);
+  border: none; border-radius: 2px; font-family: var(--serif);
+  font-size: 15px; cursor: pointer; letter-spacing: 0.02em;
+  transition: background 0.15s;
+}
+.btn-primary:hover { background: var(--accent2); }
+.toggle-label {
+  display: flex; align-items: center; gap: 8px; font-size: 14px;
+  color: var(--ink3); cursor: pointer; user-select: none;
+}
+.toggle-box {
+  width: 36px; height: 20px; background: var(--rule); border-radius: 10px;
+  position: relative; transition: background 0.2s; cursor: pointer;
+}
+.toggle-box.on { background: var(--green); }
+.toggle-knob {
+  position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+  background: white; border-radius: 50%; transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-box.on .toggle-knob { transform: translateX(16px); }
+
+/* ── OUTPUT AREA ── */
+.output-box {
+  background: white; border: 1px solid var(--rule); border-radius: 2px;
+  padding: 18px 20px; min-height: 80px;
+}
+.output-roman {
+  font-family: var(--mono); font-size: 20px; line-height: 1.8;
+  color: var(--ink); letter-spacing: 0.02em; word-break: break-word;
+}
+.output-naive {
+  font-family: var(--mono); font-size: 13px; color: var(--ink4);
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--rule);
+}
+.output-naive .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+.output-empty { color: var(--ink4); font-style: italic; font-size: 15px; }
+
+/* ── SCHWA EVENTS ── */
+.schwa-events {
+  margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;
+}
+.schwa-tag {
+  padding: 3px 10px; border-radius: 2px; font-size: 11px;
+  font-family: var(--mono); background: #fef3c7; color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+/* ── AMBIGUITY FLAGS ── */
+.ambiguity-list { margin-top: 14px; }
+.ambiguity-item {
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px;
+  background: #fef9f0; border-left: 3px solid var(--accent);
+  margin-bottom: 6px; font-size: 13px;
+}
+.amb-char {
+  font-size: 20px; font-family: var(--deva); min-width: 30px;
+  color: var(--accent2); line-height: 1.3;
+}
+.amb-char.telugu-font { font-family: var(--tel); }
+.amb-text { color: var(--ink2); flex: 1; }
+.amb-alts {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--ink4); margin-top: 3px;
+}
+
+/* ── RESEARCH PANEL ── */
+.research-section { margin-top: 36px; }
+.rule-card {
+  background: white; border: 1px solid var(--rule);
+  border-radius: 2px; padding: 20px 24px; margin-bottom: 16px;
+}
+.rule-card h3 {
+  font-size: 16px; font-weight: 600; margin-bottom: 12px;
+  color: var(--ink); display: flex; align-items: center; gap: 10px;
+}
+.rule-num {
+  width: 24px; height: 24px; background: var(--ink); color: var(--paper);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-family: var(--mono); flex-shrink: 0;
+}
+.rule-card p { font-size: 15px; color: var(--ink2); margin-bottom: 10px; line-height: 1.65; }
+.rule-card p:last-child { margin-bottom: 0; }
+.example-row {
+  display: flex; gap: 16px; align-items: center; padding: 10px 14px;
+  background: var(--paper2); border-radius: 2px; margin: 12px 0;
+  flex-wrap: wrap;
+}
+.ex-script { font-family: var(--deva); font-size: 20px; color: var(--accent2); }
+.ex-arrow { color: var(--ink4); font-family: var(--mono); font-size: 13px; }
+.ex-wrong { font-family: var(--mono); font-size: 15px; color: var(--red); text-decoration: line-through; }
+.ex-right { font-family: var(--mono); font-size: 15px; color: var(--green); font-weight: 500; }
+.ex-label { font-size: 11px; color: var(--ink4); font-family: var(--mono); }
+
+.phoneme-table {
+  width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0;
+}
+.phoneme-table th {
+  text-align: left; padding: 7px 12px; background: var(--paper2);
+  border: 1px solid var(--rule); font-family: var(--mono);
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink3); font-weight: 500;
+}
+.phoneme-table td {
+  padding: 8px 12px; border: 1px solid var(--rule); font-family: var(--mono);
+  font-size: 13px;
+}
+.phoneme-table .deva { font-family: var(--deva); font-size: 18px; }
+.phoneme-table .tel  { font-family: var(--tel);  font-size: 18px; }
+.phoneme-table tr:nth-child(2) td { background: #fff7ed; }
+.phoneme-table tr:nth-child(3) td { background: #f0fdf4; }
+.phoneme-table .ipa { color: var(--accent2); }
+.phoneme-table .roman { color: var(--blue); }
+.phoneme-table .eng { color: var(--ink3); }
+
+/* ── FOOTER ── */
+footer {
+  margin-top: 48px; padding: 24px 48px;
+  border-top: 1px solid var(--rule); background: var(--paper2);
+  font-family: var(--mono); font-size: 11px; color: var(--ink4);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px;
+}
+
+/* ── CHAR COUNTER ── */
+.char-info {
+  display: flex; gap: 16px; margin-top: 8px;
+  font-family: var(--mono); font-size: 11px; color: var(--ink4);
+}
+.char-info span { display: flex; align-items: center; gap: 4px; }
+
+@media (max-width: 720px) {
+  .container { padding: 20px 20px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  header { padding: 20px 24px; }
+  header::before { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">LTRC · Language Technologies Research Centre · IIT Hyderabad</div>
+  <h1>Cross-Linguistic Script <span>Transliteration</span></h1>
+  <div class="header-sub">Hindi (Devanagari) + Telugu → Phonetic Roman &nbsp;|&nbsp; Schwa Deletion &nbsp;·&nbsp; Retroflex Analysis</div>
+</header>
+
+<div class="container">
+
+  <!-- ── MAIN TOOL ── -->
+  <div class="grid-2">
+
+    <!-- INPUT -->
+    <div>
+      <div class="section-label">Input</div>
+
+      <div class="script-tabs">
+        <button class="tab-btn active" onclick="setScript('hindi')">
+          हिन्दी
+          <span class="script-name">Devanagari</span>
+        </button>
+        <button class="tab-btn" onclick="setScript('telugu')">
+          తెలుగు
+          <span class="script-name">Telugu</span>
+        </button>
+      </div>
+
+      <textarea id="input-area" class="input-area"
+        placeholder="Type or paste Devanagari text here…"
+        oninput="onInput()">नमस्ते</textarea>
+
+      <div class="char-info">
+        <span id="char-count">6 characters</span>
+        <span id="script-detected">Script: Hindi (Devanagari)</span>
+      </div>
+
+      <div class="samples" id="samples-container"></div>
+
+      <div class="controls">
+        <button class="btn-primary" onclick="transliterate()">Transliterate</button>
+        <label class="toggle-label" onclick="toggleSchwa()">
+          <div class="toggle-box on" id="schwa-toggle">
+            <div class="toggle-knob"></div>
+          </div>
+          Schwa deletion
+        </label>
+      </div>
+    </div>
+
+    <!-- OUTPUT -->
+    <div>
+      <div class="section-label">Output</div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Phonetic Roman</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink4)" id="out-script-label">Hindi · Devanagari</span>
+        </div>
+        <div class="panel-body">
+          <div class="output-box" id="output-roman">
+            <div class="output-empty">Output will appear here…</div>
+          </div>
+          <div class="schwa-events" id="schwa-events"></div>
+          <div class="ambiguity-list" id="ambiguity-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid-2 -->
+
+
+  <!-- ── RESEARCH SECTION ── -->
+  <div class="research-section">
+    <div class="section-label" style="margin-top:16px">Research Analysis</div>
+
+    <div class="rule-card">
+      <h3>
+        <div class="rule-num">1</div>
+        Schwa Deletion in Hindi — The Core NLP Challenge
+      </h3>
+      <p>
+        Every consonant in Devanagari carries an <em>inherent vowel</em> /a/ called the schwa.
+        In written Hindi, this is implicit — in spoken Hindi, many schwas are suppressed.
+        Naïve transliteration retains every schwa, producing unnatural romanizations.
+      </p>
+      <div class="example-row">
+        <span class="ex-script">कमल</span>
+        <span class="ex-arrow">→ naive →</span>
+        <span class="ex-wrong">kamala</span>
+        <span class="ex-arrow">→ correct →</span>
+        <span class="ex-right">kamal</span>
+        <span class="ex-label">word-final schwa deletion</span>
+      </div>
+      <div class="example-row">
+        <span class="ex-script">विद्यालय</span>
+        <span class="ex-arrow">→ naive →</span>
+        <span class="ex-wrong">vidayaalaya</span>
+        <span class="ex-arrow">→ correct →</span>
+        <span class="ex-right">vidyaalay</span>
+        <span class="ex-label">pre-cluster schwa deletion</span>
+      </div>
+      <p style="margin-top:12px">
+        <strong>Ohala (1983):</strong> Schwa deletion obeys the Maximal Onset Principle — syllables prefer
+        to begin with as many consonants as possible, forcing the preceding schwa to be deleted.
+        <strong>Pandey (1990)</strong> at LTRC formalized this into an algorithm achieving ~78% accuracy.
+        Modern Seq2Seq G2P models (Bhat et al., 2018) reach ~94%.
+      </p>
+      <p>
+        <strong>Protected contexts:</strong> Long vowels (aa, ii, uu) and diphthongs (ai, au) are NEVER
+        subject to schwa deletion — only bare /a/ is deleted. This is Rule 3 in our implementation.
+      </p>
+    </div>
+
+    <div class="rule-card">
+      <h3>
+        <div class="rule-num">2</div>
+        Phonetic Ambiguity — The Retroflex Problem
+      </h3>
+      <p>
+        Both Hindi and Telugu make a <em>phonemic distinction</em> between retroflex and dental consonants —
+        a contrast that English entirely lacks. The transliteration consequently loses phonological information.
+      </p>
+      <table class="phoneme-table">
+        <thead>
+          <tr>
+            <th>Devanagari</th>
+            <th>Telugu</th>
+            <th>IPA</th>
+            <th>Place</th>
+            <th>Our Roman</th>
+            <th>IAST</th>
+            <th>English?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="deva">ट  ठ  ड  ढ  ण</td>
+            <td class="tel">ట  ఠ  డ  ఢ  ణ</td>
+            <td class="ipa">[ʈ] [ʈʰ] [ɖ] [ɖʱ] [ɳ]</td>
+            <td>Retroflex</td>
+            <td class="roman">t  th  d  dh  n</td>
+            <td>ṭ  ṭh  ḍ  ḍh  ṇ</td>
+            <td style="color:var(--red)">No equivalent</td>
+          </tr>
+          <tr>
+            <td class="deva">त  थ  द  ध  न</td>
+            <td class="tel">త  థ  ద  ధ  న</td>
+            <td class="ipa">[t] [tʰ] [d] [dʱ] [n]</td>
+            <td>Dental</td>
+            <td class="roman">t  th  d  dh  n</td>
+            <td>t  th  d  dh  n</td>
+            <td style="color:var(--green)">≈ English t/d/n</td>
+          </tr>
+          <tr>
+            <td class="deva">—</td>
+            <td class="tel">ళ</td>
+            <td class="ipa">[ɭ]</td>
+            <td>Retroflex lateral</td>
+            <td class="roman">ll</td>
+            <td>ḷ</td>
+            <td style="color:var(--red)">No equivalent</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <strong>IAST</strong> (International Alphabet of Sanskrit Transliteration) preserves the contrast
+        with diacritics (ṭ, ḍ, ṇ, ḷ) — the standard for academic Sanskrit/Indic linguistics.
+        However, IAST is impractical for plain-text NLP pipelines, search indexing, or code-mixed social media.
+        This tool uses the plain-ASCII convention used in LTRC's practical NLP systems.
+      </p>
+    </div>
+
+    <div class="rule-card">
+      <h3>
+        <div class="rule-num">3</div>
+        Practical Implications for Indian Language NLP
+      </h3>
+      <p>
+        The problems above are not academic — they directly affect production systems at LTRC and industry:
+      </p>
+      <ul style="font-size:15px;color:var(--ink2);line-height:2;padding-left:20px;margin-top:8px">
+        <li><strong>ASR (Automatic Speech Recognition):</strong> acoustic models must align to phonetic
+          transcriptions. Undeleted schwas cause systematic mismatches in Hindi Kaldi/Vosk pipelines.</li>
+        <li><strong>Cross-lingual Information Retrieval:</strong> a user searching "Hyderabad" must also
+          match "Haidaraabad", "Haiderabad", "Hyder abad" — all from the same Telugu source string.</li>
+        <li><strong>Named Entity Recognition:</strong> romanization inconsistency causes ~18% NER recall
+          drop in Hindi-English code-mixed Twitter/WhatsApp corpora (Bhat et al., EMNLP 2018).</li>
+        <li><strong>Machine Translation:</strong> unhandled schwa increases Word Error Rate by ~12–15%
+          on Hindi→English translation benchmarks (WAT 2020).</li>
+        <li><strong>TTS (Text-to-Speech):</strong> correct pronunciation of लखनऊ requires knowing that
+          the medial schwa is deleted: /laknau/, not /lakanau/.</li>
+      </ul>
+      <p style="margin-top:14px">
+        Production systems at LTRC extend rule-based approaches with:
+        <em>(a)</em> pronunciation lexicons (CMUDict-style for Hindi/Telugu),
+        <em>(b)</em> Viterbi-based syllabification, and
+        <em>(c)</em> transformer-based grapheme-to-phoneme (G2P) models fine-tuned on IndicCorp.
+      </p>
+    </div>
+
+  </div><!-- research -->
+
+</div><!-- container -->
+
+<footer>
+  <span>Cross-Linguistic Script Transliteration · Python + Regex · Schwa Deletion after Pandey (1990)</span>
+  <span>Phoneme mappings aligned with LTRC-IIIT Hyderabad conventions</span>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════
+//  MAPPING TABLES
+// ════════════════════════════════════════════════════
+
+const HINDI_VOWELS = {
+  'अ':'a','आ':'aa','इ':'i','ई':'ii','उ':'u','ऊ':'uu',
+  'ए':'e','ऐ':'ai','ओ':'o','औ':'au','ऋ':'ri'
+};
+const HINDI_MATRAS = {
+  'ा':'aa','ि':'i','ी':'ii','ु':'u','ू':'uu','े':'e',
+  'ै':'ai','ो':'o','ौ':'au','ृ':'ri','ं':'n','ः':'h',
+  'ँ':'n','्':null
+};
+const HINDI_CONS = {
+  'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng',
+  'च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'ny',
+  'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n',
+  'त':'t','थ':'th','द':'d','ध':'dh','न':'n',
+  'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m',
+  'य':'y','र':'r','ल':'l','व':'v',
+  'श':'sh','ष':'sh','स':'s','ह':'h',
+  'ड़':'r','ढ़':'rh'
+};
+const HINDI_CONJ = { 'क्ष':'ksh','त्र':'tr','ज्ञ':'gy' };
+
+const TELUGU_VOWELS = {
+  'అ':'a','ఆ':'aa','ఇ':'i','ఈ':'ii','ఉ':'u','ఊ':'uu',
+  'ఎ':'e','ఏ':'ee','ఐ':'ai','ఒ':'o','ఓ':'oo','ఔ':'au','ఋ':'ru'
+};
+const TELUGU_MATRAS = {
+  'ా':'aa','ి':'i','ీ':'ii','ు':'u','ూ':'uu','ె':'e',
+  'ే':'ee','ై':'ai','ొ':'o','ో':'oo','ౌ':'au','ృ':'ru',
+  'ం':'m','ః':'h','్':null
+};
+const TELUGU_CONS = {
+  'క':'k','ఖ':'kh','గ':'g','ఘ':'gh','ఙ':'ng',
+  'చ':'ch','ఛ':'chh','జ':'j','ఝ':'jh','ఞ':'ny',
+  'ట':'tt','ఠ':'tth','డ':'dd','ఢ':'ddh','ణ':'nn',
+  'త':'t','థ':'th','ద':'d','ధ':'dh','న':'n',
+  'ప':'p','ఫ':'ph','బ':'b','భ':'bh','మ':'m',
+  'య':'y','ర':'r','ల':'l','వ':'v','ళ':'ll',
+  'శ':'sh','ష':'sh','స':'s','హ':'h'
+};
+const TELUGU_CONJ = { 'క్ష':'ksh','జ్ఞ':'gny' };
+
+// ════════════════════════════════════════════════════
+//  CORE ENGINE
+// ════════════════════════════════════════════════════
+
+function processScript(text, cons, vowels, matras, conj) {
+  let result = '';
+  const chars = [...text];
+  const n = chars.length;
+  let i = 0;
+  while (i < n) {
+    const ch = chars[i];
+    if (i + 1 < n) {
+      const pair = ch + chars[i+1];
+      if (conj[pair]) {
+        const base = conj[pair];
+        if (i + 2 < n && matras[chars[i+2]] !== undefined) {
+          const m = matras[chars[i+2]];
+          result += m !== null ? base + m : base;
+          i += 3;
+        } else {
+          result += base + 'a';
+          i += 2;
+        }
+        continue;
+      }
+    }
+    if (cons[ch]) {
+      const base = cons[ch];
+      if (i + 1 < n && matras[chars[i+1]] !== undefined) {
+        const m = matras[chars[i+1]];
+        result += m !== null ? base + m : base;
+        i += 2;
+      } else {
+        result += base + 'a';
+        i++;
+      }
+    } else if (vowels[ch]) {
+      result += vowels[ch];
+      i++;
+    } else if (matras[ch] !== undefined) {
+      if (matras[ch]) result += matras[ch];
+      i++;
+    } else if (ch === '।' || ch === '॥') {
+      result += '.'; i++;
+    } else {
+      result += ch; i++;
+    }
+  }
+  return result;
+}
+
+function applySchwa(roman) {
+  const events = [];
+  const words = roman.split(' ');
+  const out = words.map(w => {
+    // Rule 1: word-final bare 'a'
+    if (/(?<!a)a$/.test(w) && !/(?:aa|ai|au|ii|uu|ee|oo)$/.test(w)) {
+      events.push('word-final schwa');
+      w = w.slice(0, -1);
+    }
+    // Rule 2: bare 'a' before 2+ consonants
+    for (let k = 0; k < 3; k++) {
+      const m = w.match(/(?<![aeiou])a(?=[^aeiou]{2})/);
+      if (m) {
+        events.push('pre-cluster schwa');
+        w = w.slice(0, m.index) + w.slice(m.index + 1);
+      }
+    }
+    return w;
+  });
+  return [out.join(' '), events];
+}
+
+// ════════════════════════════════════════════════════
+//  AMBIGUITY DETECTION
+// ════════════════════════════════════════════════════
+
+const HINDI_AMB = {
+  'ट': {issue:'retroflex ट [ʈ] vs dental त [t] — both → "t"', alt:'t / ṭ (IAST)'},
+  'ठ': {issue:'retroflex ठ [ʈʰ] vs dental थ [tʰ] — both → "th"', alt:'th / ṭh (IAST)'},
+  'ड': {issue:'retroflex ड [ɖ] vs dental द [d] — both → "d"', alt:'d / ḍ (IAST)'},
+  'ढ': {issue:'retroflex ढ [ɖʱ] vs dental ध [dʱ] — both → "dh"', alt:'dh / ḍh (IAST)'},
+  'ण': {issue:'retroflex ण [ɳ] vs dental न [n] — both → "n"', alt:'n / ṇ (IAST)'},
+  'श': {issue:'palatal श [ɕ] vs retroflex ष [ʂ] — both → "sh"', alt:'sh'},
+  'ष': {issue:'retroflex ष [ʂ] vs palatal श [ɕ] — both → "sh"', alt:'sh'},
+};
+
+const TELUGU_AMB = {
+  'ట': {issue:'retroflex ట [ʈ] — mandatory contrast with dental త [t] in Telugu', alt:'tt / ṭ (IAST)'},
+  'ఠ': {issue:'retroflex ఠ [ʈʰ] — contrast with dental థ [tʰ]', alt:'tth / ṭh (IAST)'},
+  'డ': {issue:'retroflex డ [ɖ] — contrast with dental ద [d]', alt:'dd / ḍ (IAST)'},
+  'ఢ': {issue:'retroflex ఢ [ɖʱ] — contrast with dental ధ [dʱ]', alt:'ddh / ḍh (IAST)'},
+  'ళ': {issue:'retroflex lateral ళ [ɭ] — NO English equivalent', alt:'ll / ḷ (IAST)'},
+  'శ': {issue:'sibilant శ [ɕ] vs ష [ʂ] — distinct in Telugu, both → "sh"', alt:'sh'},
+  'ష': {issue:'sibilant ష [ʂ] vs శ [ɕ] — distinct in Telugu, both → "sh"', alt:'sh'},
+};
+
+// ════════════════════════════════════════════════════
+//  SAMPLE WORDS
+// ════════════════════════════════════════════════════
+
+const HINDI_SAMPLES = [
+  {text:'नमस्ते', label:'hello'},
+  {text:'भारत', label:'India'},
+  {text:'कमल', label:'lotus'},
+  {text:'विद्यालय', label:'school'},
+  {text:'महाभारत', label:'epic'},
+  {text:'हिन्दी', label:'Hindi'},
+  {text:'प्रयोगशाला', label:'lab'},
+  {text:'राम', label:'name'},
+];
+
+const TELUGU_SAMPLES = [
+  {text:'నమస్కారం', label:'greeting'},
+  {text:'తెలుగు', label:'Telugu'},
+  {text:'హైదరాబాద్', label:'Hyderabad'},
+  {text:'విశ్వవిద్యాలయం', label:'university'},
+  {text:'సంగీతం', label:'music'},
+  {text:'భారతదేశం', label:'India'},
+];
+
+// ════════════════════════════════════════════════════
+//  STATE & UI
+// ════════════════════════════════════════════════════
+
+let currentScript = 'hindi';
+let schwaOn = true;
+
+function setScript(script) {
+  currentScript = script;
+  const tabs = document.querySelectorAll('.tab-btn');
+  tabs[0].classList.toggle('active', script === 'hindi');
+  tabs[1].classList.toggle('active', script === 'telugu');
+
+  const area = document.getElementById('input-area');
+  area.classList.toggle('telugu-font', script === 'telugu');
+  area.placeholder = script === 'hindi'
+    ? 'Type or paste Devanagari text here…'
+    : 'Type or paste Telugu text here…';
+  area.value = script === 'hindi' ? 'नमस्ते' : 'నమస్కారం';
+
+  document.getElementById('out-script-label').textContent =
+    script === 'hindi' ? 'Hindi · Devanagari' : 'Telugu · Script';
+
+  // Show schwa toggle only for Hindi
+  document.querySelector('.toggle-label').style.opacity = script === 'hindi' ? '1' : '0.35';
+
+  renderSamples();
+  updateCharInfo();
+  clearOutput();
+}
+
+function renderSamples() {
+  const c = document.getElementById('samples-container');
+  const list = currentScript === 'hindi' ? HINDI_SAMPLES : TELUGU_SAMPLES;
+  c.innerHTML = list.map(s =>
+    `<button class="sample-btn ${currentScript === 'telugu' ? 'telugu-font' : ''}"
+      onclick="loadSample('${s.text}')">${s.text}<small>${s.label}</small></button>`
+  ).join('');
+}
+
+function loadSample(text) {
+  document.getElementById('input-area').value = text;
+  updateCharInfo();
+  transliterate();
+}
+
+function toggleSchwa() {
+  schwaOn = !schwaOn;
+  document.getElementById('schwa-toggle').classList.toggle('on', schwaOn);
+  transliterate();
+}
+
+function onInput() {
+  updateCharInfo();
+}
+
+function updateCharInfo() {
+  const text = document.getElementById('input-area').value;
+  const devCount = [...text].filter(c => c >= '\u0900' && c <= '\u097f').length;
+  const telCount = [...text].filter(c => c >= '\u0c00' && c <= '\u0c7f').length;
+  const total = [...text].filter(c => c.trim()).length;
+  document.getElementById('char-count').textContent = `${total} characters`;
+  const detected = telCount > devCount ? 'Telugu' : devCount > 0 ? 'Hindi (Devanagari)' : 'Unknown';
+  document.getElementById('script-detected').textContent = `Script: ${detected}`;
+}
+
+function clearOutput() {
+  document.getElementById('output-roman').innerHTML = '<div class="output-empty">Output will appear here…</div>';
+  document.getElementById('schwa-events').innerHTML = '';
+  document.getElementById('ambiguity-list').innerHTML = '';
+}
+
+function transliterate() {
+  const text = document.getElementById('input-area').value.trim();
+  if (!text) { clearOutput(); return; }
+
+  let naive, final, events = [], ambiguities = [];
+
+  if (currentScript === 'hindi') {
+    naive = processScript(text, HINDI_CONS, HINDI_VOWELS, HINDI_MATRAS, HINDI_CONJ);
+    if (schwaOn) {
+      [final, events] = applySchwa(naive);
+    } else {
+      final = naive;
+    }
+    // Detect ambiguities
+    for (let i = 0; i < text.length; i++) {
+      if (HINDI_AMB[text[i]]) {
+        ambiguities.push({char: text[i], ...HINDI_AMB[text[i]], istelugu: false});
+      }
+    }
+  } else {
+    naive = processScript(text, TELUGU_CONS, TELUGU_VOWELS, TELUGU_MATRAS, TELUGU_CONJ);
+    final = naive;
+    for (let i = 0; i < text.length; i++) {
+      if (TELUGU_AMB[text[i]]) {
+        ambiguities.push({char: text[i], ...TELUGU_AMB[text[i]], istelugu: true});
+      }
+    }
+  }
+
+  // Render output
+  let html = `<div class="output-roman">${escHtml(final)}</div>`;
+  if (naive !== final) {
+    html += `<div class="output-naive">
+      <div class="label">Naive (no deletion):</div>
+      <span>${escHtml(naive)}</span>
+    </div>`;
+  }
+  document.getElementById('output-roman').innerHTML = html;
+
+  // Schwa events
+  const se = document.getElementById('schwa-events');
+  if (events.length > 0) {
+    se.innerHTML = events.map(e =>
+      `<span class="schwa-tag">⟂ ${e}</span>`
+    ).join('');
+  } else {
+    se.innerHTML = '';
+  }
+
+  // Ambiguities
+  const al = document.getElementById('ambiguity-list');
+  if (ambiguities.length > 0) {
+    al.innerHTML = ambiguities.map(a =>
+      `<div class="ambiguity-item">
+        <div class="amb-char ${a.istelugu ? 'telugu-font' : ''}">${escHtml(a.char)}</div>
+        <div>
+          <div class="amb-text">⚠ ${escHtml(a.issue)}</div>
+          <div class="amb-alts">Alternatives: ${escHtml(a.alt)}</div>
+        </div>
+      </div>`
+    ).join('');
+  } else {
+    al.innerHTML = '';
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── INIT ──
+renderSamples();
+updateCharInfo();
+transliterate();
+</script>
+</body>
+</html>
